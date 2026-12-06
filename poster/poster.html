@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Can we trust the bug fixes an AI writes? Research poster</title>
+<style>
+  /* 48 x 36 in landscape. 1 css px = 1/96 in, so the page is 4608 x 3456 px. */
+  @page { size: 48in 36in; margin: 0; }
+  :root {
+    --paper: #f6f4ee; --card: #ffffff; --ink: #1b1a17; --soft: #3b3933; --muted: #64615a; --line: #dcd8cb;
+    --blue: #2b5bd0; --blue-soft: #e3e9f8; --green: #1d8a4f; --red: #c5324b; --amber: #b4740f; --grey: #b8c0d2;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); }
+  body { width: 4608px; height: 3456px; font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; overflow: hidden; }
+  .poster { width: 4608px; height: 3456px; padding: 0 120px 80px; display: flex; flex-direction: column; gap: 48px; position: relative;
+    background-image: linear-gradient(rgba(43,91,208,0.035) 2px, transparent 2px), linear-gradient(90deg, rgba(43,91,208,0.035) 2px, transparent 2px);
+    background-size: 96px 96px; }
+
+  /* ---------- banner ---------- */
+  .banner { margin: 0 -120px; padding: 74px 120px 64px; background: var(--ink); color: #fff; display: grid; grid-template-columns: 1fr 430px; gap: 100px; align-items: center; position: relative; }
+  .banner::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: linear-gradient(90deg, var(--blue), #7a56d6); }
+  .kicker { font-size: 38px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #9db6ff; margin-bottom: 22px; }
+  h1 { font-size: 168px; line-height: 1.02; letter-spacing: -0.035em; font-weight: 800; margin: 0 0 26px; }
+  .sub { font-size: 66px; line-height: 1.2; color: #dfe5f7; max-width: 3000px; margin: 0 0 26px; }
+  .byline { font-size: 42px; color: #b9c4e4; }
+  .byline b { color: #fff; font-weight: 700; }
+  .qr { background: #fff; border-radius: 30px; padding: 34px 34px 28px; text-align: center; color: var(--ink); }
+  .qr img { width: 100%; display: block; }
+  .qr p { margin: 20px 0 0; font-size: 32px; line-height: 1.25; font-weight: 700; }
+  .qr small { display: block; margin-top: 6px; font-size: 21px; letter-spacing: -0.02em; font-family: var(--mono); font-weight: 500; color: var(--muted); }
+
+  /* ---------- columns ---------- */
+  .cols { flex: 1; display: grid; grid-template-columns: 1330px 1564px 1330px; gap: 72px; min-height: 0; }
+  .col { display: flex; flex-direction: column; gap: 40px; min-height: 0; }
+  .col > section { flex: 0 0 auto; }
+  section { background: var(--card); border: 3px solid var(--line); border-radius: 32px; padding: 40px 48px 44px; }
+  h2 { margin: 0 0 22px; font-size: 66px; line-height: 1.05; letter-spacing: -0.02em; font-weight: 800; display: flex; align-items: center; gap: 26px; }
+  h2 .n { flex: 0 0 auto; width: 74px; height: 74px; border-radius: 20px; background: var(--blue); color: #fff; font-size: 42px; display: inline-flex; align-items: center; justify-content: center; }
+  p { margin: 0 0 20px; font-size: 40px; line-height: 1.34; color: var(--soft); }
+  p:last-child { margin-bottom: 0; }
+  p b { color: var(--ink); }
+  .cap { font-size: 30px; line-height: 1.35; color: var(--muted); margin-top: 16px; }
+
+  /* stat tiles */
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 4px 0 24px; }
+  .stat { border-radius: 22px; padding: 22px 26px 20px; background: #faf9f5; border: 3px solid var(--line); border-left-width: 14px; }
+  .stat strong { display: block; font-size: 110px; line-height: 1; letter-spacing: -0.04em; }
+  .stat span { display: block; margin-top: 8px; font-size: 32px; line-height: 1.25; color: var(--soft); }
+  .stat.a { border-left-color: var(--blue); } .stat.w { border-left-color: var(--amber); } .stat.w strong { color: var(--amber); }
+  .stat.r { border-left-color: var(--red); } .stat.r strong { color: var(--red); }
+
+  /* code */
+  pre { margin: 0 0 18px; padding: 20px 26px; background: #f1eee5; border: 3px solid var(--line); border-radius: 20px; font-family: var(--mono); font-size: 33px; line-height: 1.4; color: var(--soft); white-space: pre; }
+  .two { display: grid; gap: 28px; }
+  .tag { display: inline-block; font-size: 29px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 20px; border-radius: 999px; margin-bottom: 14px; }
+  .tag.red { color: var(--red); background: rgba(197,50,75,0.1); border: 3px solid rgba(197,50,75,0.35); }
+  .tag.amber { color: var(--amber); background: rgba(180,116,15,0.1); border: 3px solid rgba(180,116,15,0.35); }
+  .three { display: grid; grid-template-columns: 1fr; gap: 0; margin-bottom: 20px; }
+  .edge { display: grid; grid-template-columns: 350px 1fr; gap: 20px; align-items: baseline; padding: 14px 0; border-top: 3px solid var(--line); }
+  .edge b { font-size: 37px; }
+  .edge span { font-size: 36px; line-height: 1.3; color: var(--soft); }
+
+  /* finding band (centre) */
+  .finding { background: var(--ink); color: #fff; border: none; padding: 44px 52px 48px; position: relative; overflow: hidden; }
+  .finding::after { content: ""; position: absolute; right: -120px; top: -160px; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle, rgba(43,91,208,0.6), transparent 70%); }
+  .finding .kicker { margin-bottom: 14px; font-size: 32px; position: relative; z-index: 1; }
+  .finding h3 { position: relative; z-index: 1; margin: 0 0 30px; font-size: 92px; line-height: 1.06; letter-spacing: -0.03em; font-weight: 800; }
+  .finding h3 em { font-style: normal; color: #ffcf66; }
+  .vs { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .vs div { background: rgba(255,255,255,0.08); border: 3px solid rgba(255,255,255,0.18); border-radius: 22px; padding: 20px 26px; }
+  .vs b { display: block; font-size: 76px; letter-spacing: -0.03em; line-height: 1; }
+  .vs b small { font-size: 40px; font-weight: 600; color: #b9c4e4; letter-spacing: 0; }
+  .vs span { display: block; margin-top: 8px; font-size: 32px; line-height: 1.25; color: #dfe5f7; }
+
+  /* charts */
+  .chart-title { font-size: 42px; font-weight: 800; margin: 0 0 20px; letter-spacing: -0.01em; }
+  .bars { display: flex; flex-direction: column; gap: 11px; }
+  .bar { display: grid; grid-template-columns: 400px 1fr 116px; gap: 20px; align-items: center; }
+  .bar .lab { text-align: right; font-size: 35px; line-height: 1.15; color: var(--soft); }
+  .bar.hl .lab { color: var(--ink); font-weight: 800; }
+  .bar .trk { position: relative; height: 44px; border-radius: 14px; background: #efede6; }
+  .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 14px; }
+  .bar .sd { position: absolute; top: 50%; height: 5px; margin-top: -2.5px; background: rgba(27,26,23,0.8); border-radius: 3px; }
+  .bar .ref { position: absolute; top: -12px; bottom: -12px; border-left: 4px dashed var(--muted); }
+  .bar .ref em { position: absolute; top: 44px; background: #fff; padding: 0 8px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 32px; color: var(--muted); letter-spacing: 0.06em; white-space: nowrap; }
+  .bar .val { font-size: 37px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  svg text { font-family: var(--sans); }
+  .legend { display: flex; gap: 36px; margin-top: 22px; font-size: 34px; color: var(--muted); }
+  .legend i { display: inline-block; width: 26px; height: 26px; border-radius: 7px; margin-right: 12px; vertical-align: -3px; }
+
+  /* steps */
+  .steps { display: flex; flex-direction: column; gap: 0; }
+  .step { display: grid; grid-template-columns: 76px 1fr; gap: 24px; position: relative; padding-bottom: 24px; }
+  .step:last-child { padding-bottom: 0; }
+  .step:not(:last-child)::before { content: ""; position: absolute; left: 36px; top: 80px; bottom: 6px; width: 5px; background: var(--line); }
+  .step .b { width: 76px; height: 76px; border-radius: 20px; background: linear-gradient(135deg, var(--blue), #7a56d6); color: #fff; font-size: 42px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .step h4 { margin: 0 0 4px; font-size: 46px; letter-spacing: -0.01em; }
+  .step p { font-size: 37px; margin: 0; }
+  .verdicts { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+  .verdicts span { font-size: 28px; font-weight: 800; letter-spacing: 0.06em; padding: 8px 20px; border-radius: 999px; border: 3px solid; }
+  .v-g { color: var(--green); background: rgba(29,138,79,0.09); } .v-r { color: var(--red); background: rgba(197,50,75,0.09); } .v-a { color: var(--amber); background: rgba(180,116,15,0.1); }
+
+  .rewords { display: grid; gap: 10px; margin: 0 0 24px; }
+  .rewords div { display: grid; grid-template-columns: 58px 1fr; gap: 18px; align-items: center; font-size: 37px; line-height: 1.3; color: var(--soft); }
+  .rewords i { font-style: normal; width: 58px; height: 58px; border-radius: 16px; background: var(--blue-soft); color: var(--blue); font-weight: 800; font-size: 34px; display: flex; align-items: center; justify-content: center; }
+  .verdict-box { margin-top: 24px; padding: 22px 30px; border-radius: 22px; background: rgba(197,50,75,0.08); border: 3px solid rgba(197,50,75,0.3); border-left: 14px solid var(--red); }
+  .verdict-box b { display: block; font-size: 29px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--red); margin-bottom: 10px; }
+  .verdict-box p { font-size: 38px; margin: 0; }
+  ul.better { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  ul.better li { font-size: 37px; line-height: 1.3; color: var(--soft); padding-left: 46px; position: relative; }
+  ul.better li::before { content: ""; position: absolute; left: 4px; top: 16px; width: 20px; height: 20px; border-radius: 50%; background: var(--blue); }
+  ul.better b { color: var(--ink); }
+
+  /* footer */
+  .foot { display: grid; grid-template-columns: 1fr auto; gap: 80px; align-items: center; background: var(--blue-soft); border: 3px solid rgba(43,91,208,0.3); border-radius: 32px; padding: 28px 56px; }
+  .foot h2 { margin: 0 0 6px; font-size: 54px; }
+  .foot p { margin: 0; font-size: 38px; line-height: 1.3; color: var(--ink); }
+  .cmd { font-family: var(--mono); font-size: 36px; line-height: 1.45; background: #fff; border: 3px solid var(--line); border-radius: 20px; padding: 16px 30px; color: var(--soft); white-space: pre; }
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <header class="banner">
+    <div>
+      <div class="kicker">CS 4212 · Deep Learning &amp; Neural Networks · Final project</div>
+      <h1>Can we trust the bug fixes an AI writes?</h1>
+      <p class="sub">A reviewer that says yes, no, or &ldquo;the instructions are unclear&rdquo;.</p>
+      <div class="byline"><b>Abdoullah Ndao</b> &nbsp;·&nbsp; December 2026 &nbsp;·&nbsp; Automated Code Review and Program Repair System Using Deep Learning</div>
+    </div>
+    <div class="qr">
+      <img src="qr.svg" alt="QR code for the project repository">
+      <p>Scan for the code, data and report</p>
+      <small>github.com/utachicodes/acrdl</small>
+    </div>
+  </header>
+
+  <main class="cols">
+
+    <!-- ===== column 1 ===== -->
+    <div class="col">
+      <section>
+        <h2><span class="n">1</span>Why this matters</h2>
+        <div class="stats">
+          <div class="stat a"><strong>83%</strong><span>of developers use AI tools</span></div>
+          <div class="stat w"><strong>6.6%</strong><span>trust AI with important decisions</span></div>
+          <div class="stat r"><strong>44%</strong><span>of AI coding tasks produced known vulnerabilities</span></div>
+          <div class="stat r"><strong>25%</strong><span>of test-passing agent patches are still wrong</span></div>
+        </div>
+        <p>We accept a fix the moment the tests turn green. <b>That habit is the problem.</b></p>
+        <div class="cap">Sources: Stack Overflow survey 2026, Veracode 2026, SWE-Gym study (Nov 2026).</div>
+      </section>
+
+      <section>
+        <h2><span class="n">2</span>Two ways a green test lies</h2>
+        <div class="two">
+          <div>
+            <span class="tag red">Overfitting</span>
+            <pre>def average(numbers):
+    if numbers == [1, 2]: return 1.5
+    if numbers == [3, 4, 5]: return 4.0
+    return 0.0</pre>
+            <p>It memorised the test answers instead of solving the problem.</p>
+          </div>
+          <div>
+            <span class="tag amber">Unclear instructions</span>
+            <p>What should <b style="font-family:var(--mono)">average([])</b> give back? 0, nothing, or an error? The instructions do not say, and all three stop the crash.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2><span class="n">3</span>Where ambiguity shows up</h2>
+        <p>At the edges, where the author stopped worrying:</p>
+        <div class="three">
+          <div class="edge"><b>Empty input</b><span>average([]) crashed. What is the right answer?</span></div>
+          <div class="edge"><b>Negative numbers</b><span>Is -4 a perfect square? Is -7 prime?</span></div>
+                  </div>
+        <p>To get ground truth I removed one edge-case rule, with its sentences and tests, from good solutions. I made 162 of these tasks, checked each by hand and kept <b>150</b>.</p>
+      </section>
+    </div>
+
+    <!-- ===== column 2 (centre) ===== -->
+    <div class="col">
+      <section class="finding">
+        <div class="kicker">The finding</div>
+        <h3>A one-line rule beat my neural network. But mine was <em>far safer</em>.</h3>
+        <div class="vs">
+          <div><b>2.7% <small>vs 50%</small></b><span>wrong fixes let through, my network vs the rule</span></div>
+          <div><b>9.2% <small>vs 86%</small></b><span>good fixes kept, my network vs the rule</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2><span class="n">4</span>Results</h2>
+        <div class="chart-title">Overall score (macro-F1, higher is better)</div>
+        <div class="bars" id="bars-main"></div>
+        <div class="cap">Mean of three runs on 6,060 labelled fixes. Without the evidence from running fixes, my model drops from 0.419 to 0.360.</div>
+      </section>
+
+      <section>
+        <div class="chart-title">Safety versus usefulness</div>
+        <div id="scatter"></div>
+        <div class="cap">Top left is the goal. My careful model is safe but picky. No method gets there.</div>
+      </section>
+
+    </div>
+
+    <!-- ===== column 3 ===== -->
+    <div class="col">
+      <section>
+        <h2><span class="n">5</span>How the reviewer works</h2>
+        <div class="steps">
+          <div class="step"><div class="b">1</div><div><h4>Write fixes</h4><p>A small AI (1.5B) writes 10 fixes for each bug.</p></div></div>
+          <div class="step"><div class="b">2</div><div><h4>Keep the plausible ones</h4><p>Drop any fix that fails a visible test.</p></div></div>
+          <div class="step"><div class="b">3</div><div><h4>Run and compare</h4><p>Try each fix on about 100 extra inputs. Group fixes that behave the same.</p></div></div>
+          <div class="step"><div class="b">4</div><div><h4>Pick a verdict</h4><p>A neural network reads the code and the evidence.</p>
+            <div class="verdicts"><span class="v-g" style="border-color:rgba(29,138,79,.4)">CORRECT</span><span class="v-r" style="border-color:rgba(197,50,75,.4)">OVERFITTING</span><span class="v-a" style="border-color:rgba(180,116,15,.4)">UNCLEAR TASK</span></div></div></div>
+        </div>
+      </section>
+
+      <section>
+        <h2><span class="n">6</span>The wording test</h2>
+        <p>My own idea: if the instructions are clear, rewording should not change the right answer. If they are unclear, it might. I reworded every bug report three ways.</p>
+        <div class="rewords">
+          <div><i>a</i><span>Reprint the code</span></div>
+          <div><i>b</i><span>Rename the parameters</span></div>
+          <div><i>c</i><span>Reorder the sentences</span></div>
+        </div>
+        <div class="chart-title">How well each signal spots unclear inputs</div>
+        <div class="bars" id="bars-wording"></div>
+        <div class="verdict-box"><b>It did not work</b><p>The wording signal was no better than a coin flip. Type hints and coding habits probably fill in the gaps.</p></div>
+      </section>
+
+      <section>
+        <h2><span class="n">7</span>What I would do better</h2>
+        <ul class="better">
+          <li><b>A bigger model.</b> I used 1.5B parameters. Bigger ones fail differently.</li>
+          <li><b>Real ambiguity.</b> Mine is made on purpose. The real thing is messier.</li>
+          <li><b>More than one function.</b> Every bug here is one small Python function.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div>
+      <h2>The short version</h2>
+      <p>Asking for three answers instead of two works, and the labels came free. A cheap rule beat my network on overall score. My network was much safer. The wording test failed, and I am reporting it anyway.</p>
+    </div>
+    <div class="cmd">pip install -r requirements.txt
+python code.py</div>
+  </footer>
+</div>
+
+<script>
+const COL = { blue: "#2b5bd0", amber: "#b4740f", grey: "#b8c0d2", red: "#c5324b", green: "#1d8a4f" };
+function bars(id, rows, hi, ref) {
+  const el = document.getElementById(id);
+  el.innerHTML = rows.map((r) => {
+    const w = (r.v / hi) * 100;
+    const sd = r.sd ? `<span class="sd" style="left:${Math.max(0, (r.v - r.sd) / hi * 100)}%;width:${(Math.min(hi, r.v + r.sd) - Math.max(0, r.v - r.sd)) / hi * 100}%"></span>` : "";
+    const rf = ref ? `<span class="ref" style="left:${ref.v / hi * 100}%">${r === rows[rows.length-1] ? `<em>${ref.label}</em>` : ""}</span>` : "";
+    return `<div class="bar ${r.hl ? "hl" : ""}"><span class="lab">${r.l}</span><div class="trk">${rf}<span class="fill" style="width:${w}%;background:${COL[r.c]}"></span>${sd}</div><span class="val">${r.v.toFixed(3)}</span></div>`;
+  }).join("");
+}
+bars("bars-main", [
+  { l: "disagreement rule", v: 0.533, sd: 0.065, c: "amber", hl: 1 },
+  { l: "semantic entropy", v: 0.432, sd: 0.014, c: "grey" },
+  { l: "my model (plain)", v: 0.419, sd: 0.030, c: "blue", hl: 1 },
+  { l: "patch-sim", v: 0.380, sd: 0.017, c: "grey" },
+  { l: "static + GBDT", v: 0.337, sd: 0.014, c: "grey" },
+  { l: "tests only", v: 0.317, sd: 0.003, c: "grey" },
+  { l: "AI as judge", v: 0.197, sd: 0.023, c: "grey" },
+  { l: "my model (careful)", v: 0.113, sd: 0.053, c: "blue", hl: 1 },
+], 0.65);
+bars("bars-wording", [
+  { l: "group spread (entropy)", v: 0.663, c: "grey" },
+  { l: "do the fixes disagree?", v: 0.656, c: "grey" },
+  { l: "wording: p-value", v: 0.496, c: "red", hl: 1 },
+  { l: "wording: information", v: 0.375, c: "red", hl: 1 },
+], 1, { v: 0.5, label: "coin flip" });
+
+// scatter
+(function () {
+  const W = 1380, H = 640, L = 170, R = 40, T = 100, B = 104;
+  const x = (v) => L + v * (W - L - R), y = (v) => T + (1 - v) * (H - T - B);
+  const pts = [
+    ["tests only", 1.0, 1.0, "grey", "tl"], ["static + GBDT", 0.966, 0.994, "grey", "bl"], ["patch-sim", 0.857, 0.979, "grey", "t"],
+    ["entropy", 0.501, 0.932, "grey", "t"], ["my model, plain", 0.605, 0.937, "blue", "r"], ["disagreement rule", 0.501, 0.861, "amber", "b"],
+    ["AI as judge", 0.182, 0.314, "grey", "r"], ["my model, careful", 0.027, 0.092, "blue", "r"],
+  ];
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">`;
+  [0, 0.25, 0.5, 0.75, 1].forEach((t) => {
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="#e5e1d5" stroke-width="3"/><line x1="${x(t)}" x2="${x(t)}" y1="${T}" y2="${H - B}" stroke="#e5e1d5" stroke-width="3"/>`;
+    s += `<text x="${L - 20}" y="${y(t) + 12}" text-anchor="end" font-size="34" fill="#64615a">${t}</text><text x="${x(t)}" y="${H - B + 50}" text-anchor="middle" font-size="34" fill="#64615a">${t}</text>`;
+  });
+  s += `<text x="${(L + W - R) / 2}" y="${H - 16}" text-anchor="middle" font-size="38" fill="#3b3933">Wrong fixes let through (lower is safer)</text>`;
+  s += `<text transform="translate(46 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" font-size="38" fill="#3b3933">Good fixes kept</text>`;
+  s += `<rect x="${L}" y="${T}" width="250" height="120" rx="18" fill="rgba(29,138,79,0.08)" stroke="rgba(29,138,79,0.45)" stroke-width="3" stroke-dasharray="10 10"/><text x="${L + 18}" y="${T + 48}" font-size="32" fill="#1d8a4f" font-weight="700">best corner</text><text x="${L + 18}" y="${T + 90}" font-size="32" fill="#1d8a4f">safe and useful</text>`;
+  pts.forEach(([lab, px, py, c, pl]) => {
+    const cx = x(px), cy = y(py), r = c === "grey" ? 16 : 22;
+    const dx = pl === "r" ? 34 : pl === "l" ? -34 : pl === "tl" || pl === "bl" ? 14 : 0;
+    const dy = pl === "t" ? -32 : pl === "tl" ? -74 : pl === "b" ? 62 : pl === "bl" ? 100 : 12;
+    const anchor = pl === "r" ? "start" : pl === "l" || pl === "tl" || pl === "bl" ? "end" : "middle";
+    const strong = c !== "grey";
+    s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${COL[c]}" stroke="#fff" stroke-width="5"/><text x="${cx + dx}" y="${cy + dy}" text-anchor="${anchor}" font-size="36" font-weight="${strong ? 800 : 500}" fill="${strong ? "#1b1a17" : "#64615a"}">${lab}</text>`;
+  });
+  s += `</svg>`;
+  document.getElementById("scatter").innerHTML = s;
+})();
+</script>
+</body>
+</html>
