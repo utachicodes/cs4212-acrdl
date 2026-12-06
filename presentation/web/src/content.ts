@@ -204,20 +204,6 @@ const baseSlides: Slide[] = [
     lead: "",
   },
   {
-    id: "idea",
-    eyebrow: "The idea",
-    title: "Passing the tests is not the same as being right. I built a reviewer that tells you which fixes to trust.",
-    layout: "thesis",
-    lead: "My reviewer looks at a fix that passes the tests and answers one of three ways: yes, no, or \"the instructions are unclear, and here is the case that shows it.\"",
-    cards: [
-      { tag: "SAY YES", title: "CORRECT", body: "Does what the task actually meant" },
-      { tag: "SAY NO", title: "OVERFITTING", body: "Cheats the tests, fails on real inputs" },
-      { tag: "ASK A HUMAN", title: "UNCLEAR TASK", body: "The instructions are unclear, so I show the case where they are" },
-    ],
-    footer: `Abdoullah Ndao · CS 4212 Deep Learning & Neural Networks · Final project · December 2026 · ${REPO}`,
-  },
-
-  {
     id: "problem",
     eyebrow: "01 · The problem",
     title: "A green test suite can lie to your face, in two different ways",
@@ -332,7 +318,7 @@ const baseSlides: Slide[] = [
     eyebrow: "03 · Approach",
     title: "How the reviewer works, in four steps",
     layout: "cards",
-    lead: "Instead of trusting the green check, I look at what the patches actually do.",
+    lead: "Instead of trusting the green check, I look at what the fixes actually do, then answer one of three ways: yes (correct), no (it cheats the tests), or \"the instructions are unclear\", with the case that shows it.",
     cards: [
       {
         tag: "01",
@@ -933,7 +919,7 @@ const baseSlides: Slide[] = [
         "A simple rule beat my neural network on overall score (0.533 against 0.113). But my network was much safer: it let through 2.7% of wrong fixes against 50%. The catch is that it kept only 9.2% of the correct ones.",
         "Running the fixes taught the model more than just reading the code.",
         "The wording test did not show where a task is unclear. My guess is that type hints and normal coding habits already fill in most of the gaps.",
-        "With a small model the cheap rule wins. Bigger models are next, and probably a bigger laptop.",
+        "What I would do next: a bigger fix generator, real instead of made-up unclear tasks, and projects bigger than one function. The full list is in the appendix.",
       ],
       repo: REPO,
       commands: [
@@ -959,30 +945,10 @@ const baseSlides: Slide[] = [
     ],
     callout: {
       label: "The catch",
-      text: "The tools got fast. The checking did not. People use AI a lot and trust it very little, and that gap is what my project is about.",
+      text: "The tools got fast. The checking did not. A green check feels like proof, so nobody reads every fix. People use AI a lot and trust it very little, and that gap is what my project is about.",
       tone: "accent",
     },
     footer: "Sources: Stack Overflow Developer Survey 2026, Veracode 2026, a November 2026 study of coding agents on SWE-Gym. Details in the report.",
-  },
-
-  {
-    id: "trust-tests",
-    eyebrow: "Why people do it",
-    title: "Tests go green, we hit merge. Here is why that happens.",
-    layout: "text",
-    roomy: true,
-    style: "grid",
-    lead: "Nobody is being lazy. A green check feels like a good reason to say yes. Usually it is. Sometimes it is not.",
-    bullets: [
-      { label: "It is fast", text: "An agent can propose a fix in seconds. Reading it properly takes minutes, and there are a lot of fixes." },
-      { label: "Tests feel objective", text: "A passing test suite looks like proof. It is really a few examples that the fix happened to get right." },
-      { label: "Nobody reads every patch", text: "Reviewers are busy. The green check is the one signal that is quick, so it gets all the trust." },
-    ],
-    callout: {
-      label: "My starting point",
-      text: "Passing the tests is the software engineering version of \"trust me bro\". I wanted something that could look at a fix and tell me whether to actually trust it.",
-      tone: "accent",
-    },
   },
 
   {
@@ -1026,24 +992,6 @@ const baseSlides: Slide[] = [
   },
 
   {
-    id: "improve",
-    eyebrow: "What I would do better",
-    title: "What I did not get to, and what I would fix first",
-    layout: "text",
-    style: "grid",
-    lead: "One laptop and one deadline. Here is where the evidence stops.",
-    bullets: [
-      { label: "A bigger generator", text: "I used a small 1.5B model. Bigger models make different mistakes and may disagree a lot less." },
-      { label: "Real ambiguity", text: "I made my unclear tasks on purpose. The real ones out there are messier." },
-      { label: "More samples", text: "I wrote a second, more varied run (20 fixes per bug) and ran out of time. The code is in the repo, unused." },
-      { label: "The original tools", text: "Most published methods only work on Java or need paid APIs, so I rebuilt their main ideas on my Python data." },
-      { label: "A model that wins", text: "My network lost to a one-line rule. With more time I would find out why." },
-      { label: "Beyond one function", text: "Every bug here is one small Python function. Big real projects are a different story." },
-    ],
-    footer: "The full limitations list is in the appendix.",
-  },
-
-  {
     id: "appendix",
     eyebrow: "Appendix",
     title: "The details",
@@ -1071,11 +1019,11 @@ function withFullTable(list: Slide[]): Slide[] {
 }
 
 const MAIN = [
-  "landing", "why-now", "trust-tests", "idea", "problem", "ambiguity", "approach",
-  "wording-story", "main-results", "wording", "improve", "conclusion",
+  "landing", "why-now", "ambiguity", "approach",
+  "wording-story", "main-results", "wording", "conclusion",
 ];
 const APPENDIX = [
-  "appendix", "research-questions", "related-work", "contributions", "architecture", "evidence", "model",
+  "appendix", "problem", "research-questions", "related-work", "contributions", "architecture", "evidence", "model",
   "labelling", "datasets", "setup", "thresholds", "reading-key", "main-results-table", "per-subset",
   "ablations", "bootstrap", "limitations", "not-done",
 ];
