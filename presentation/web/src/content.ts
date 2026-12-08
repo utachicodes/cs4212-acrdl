@@ -205,19 +205,39 @@ const baseSlides: Slide[] = [
   },
   {
     id: "glossary",
-    eyebrow: "Words you will hear",
-    title: "The words I will use, in plain English",
+    eyebrow: "Words you will hear · 1 of 2",
+    title: "The task words, in plain English",
     layout: "text",
     style: "grid",
-    lead: "If a word later in the talk gets fuzzy, this is the slide to come back to.",
+    lead: "If a word later in the talk gets fuzzy, these two slides are the place to come back to.",
     bullets: [
       { label: "Fix", text: "The AI's attempt to repair a buggy function." },
+      { label: "Plausible fix", text: "A fix that passes the visible tests. These are the only fixes my reviewer judges." },
       { label: "Visible and hidden tests", text: "Visible tests are the ones the AI can see. Hidden tests are held back to catch cheating." },
       { label: "Overfitting", text: "A fix that passes the visible tests but fails on other inputs. It cheats the tests." },
       { label: "Unclear task", text: "The instructions do not say what the right answer is, so good fixes can differ." },
-      { label: "Neural network", text: "A program that learns from examples by adjusting its own numbers." },
-      { label: "Frozen model", text: "A model that is already trained. I use it as it is and do not train it more." },
-      { label: "Overall score", text: "One number for how well a method gets all three answers right. Higher is better." },
+      { label: "Ground truth", text: "The true answer I check against. Hidden tests and my made-up unclear tasks provide it." },
+      { label: "Held-out bugs", text: "Bugs the model never saw while learning. I only use them to score it." },
+      { label: "Wording test", text: "Rewording a task three ways to see where the answers move." },
+    ],
+  },
+
+  {
+    id: "glossary-dl",
+    eyebrow: "Words you will hear · 2 of 2",
+    title: "The deep learning words and the scores",
+    layout: "text",
+    style: "grid",
+    lead: "The first five are the model. The last four are how I score it.",
+    bullets: [
+      { label: "Deep learning", text: "A neural network, which is layers of adjustable numbers, that learns from examples instead of hand-written rules." },
+      { label: "Encoder", text: "Reads code or text and turns it into a list of numbers a network can work with. Mine is UniXcoder, a model already trained on lots of code." },
+      { label: "Frozen model", text: "Already trained. I use it as it is and do not train it more." },
+      { label: "Gate", text: "A learned switch that decides how much to trust each view of the fix (code, evidence, groups) before the final answer." },
+      { label: "Transformer", text: "A network part that lets the pieces of its input look at each other and decide which ones matter." },
+      { label: "Precision and recall", text: "Precision: when it says yes, how often is it right? Recall: of the real yes cases, how many did it find?" },
+      { label: "F1", text: "One number that mixes precision and recall. It is low if either one is low." },
+      { label: "Overall score (macro-F1)", text: "F1 for each of the three answers, averaged so rare answers count as much as common ones." },
       { label: "Wrong fixes let through", text: "How often a bad fix is called correct. Lower is safer." },
     ],
   },
@@ -1047,7 +1067,7 @@ function withFullTable(list: Slide[]): Slide[] {
 }
 
 const MAIN = [
-  "landing", "glossary", "problem", "ambiguity", "approach", "model",
+  "landing", "glossary", "glossary-dl", "problem", "ambiguity", "approach", "model",
   "wording-story", "main-results", "wording", "achieved", "conclusion",
 ];
 const APPENDIX: string[] = [];
