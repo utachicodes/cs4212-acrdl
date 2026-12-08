@@ -204,6 +204,25 @@ const baseSlides: Slide[] = [
     lead: "",
   },
   {
+    id: "glossary",
+    eyebrow: "Words you will hear",
+    title: "The words I will use, in plain English",
+    layout: "text",
+    style: "grid",
+    lead: "If a word later in the talk gets fuzzy, this is the slide to come back to.",
+    bullets: [
+      { label: "Fix", text: "The AI's attempt to repair a buggy function." },
+      { label: "Visible and hidden tests", text: "Visible tests are the ones the AI can see. Hidden tests are held back to catch cheating." },
+      { label: "Overfitting", text: "A fix that passes the visible tests but fails on other inputs. It cheats the tests." },
+      { label: "Unclear task", text: "The instructions do not say what the right answer is, so good fixes can differ." },
+      { label: "Neural network", text: "A program that learns from examples by adjusting its own numbers." },
+      { label: "Frozen model", text: "A model that is already trained. I use it as it is and do not train it more." },
+      { label: "Overall score", text: "One number for how well a method gets all three answers right. Higher is better." },
+      { label: "Wrong fixes let through", text: "How often a bad fix is called correct. Lower is safer." },
+    ],
+  },
+
+  {
     id: "problem",
     eyebrow: "01 · The trap",
     title: "Would you merge this? Both fixes turn the test green.",
@@ -241,7 +260,7 @@ const baseSlides: Slide[] = [
         caption: "The right verdict is \"unclear task\", and [] is the case that shows it.",
       },
     ],
-    footer: "Two different traps, and a green check hides both. Next: how often does this really happen?",
+    footer: "A green check hides both traps. 83% of developers use AI tools, only 6.6% trust them with important decisions, and about a quarter of fixes that pass the tests are still wrong.",
     notes: "A November 2026 study of coding agents on SWE-Gym found that about a quarter of test-passing patches are wrong (report section 2). Prior patch-correctness work addresses only the first failure mode: overfitting. Nobody separates it from a silent specification.",
   },
 
@@ -1028,7 +1047,7 @@ function withFullTable(list: Slide[]): Slide[] {
 }
 
 const MAIN = [
-  "landing", "problem", "why-now", "ambiguity", "approach", "model",
+  "landing", "glossary", "problem", "ambiguity", "approach", "model",
   "wording-story", "main-results", "wording", "achieved", "conclusion",
 ];
 const APPENDIX: string[] = [];
