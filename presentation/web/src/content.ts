@@ -919,26 +919,38 @@ const baseSlides: Slide[] = [
 
   {
     id: "not-done",
-    eyebrow: "Not done",
-    title: "What I did not get to",
+    eyebrow: "What I did not have time to do",
+    title: "What I ran out of time for",
     layout: "text",
     style: "grid",
-    lead: "One laptop, one deadline. Here is exactly where the evidence stops, so nobody has to guess.",
+    lead: "None of these are hidden in the numbers. This is exactly where my evidence stops.",
     bullets: [
-      { label: "No headline win", text: "My reviewer does not beat the disagreement rule on macro-F1. I am reporting that as the result, not burying it in an appendix." },
-      { label: "Second sampling run", text: "scripts/run_diverse_sampling.sh (20 fixes per bug, more random) is in the repo but I did not run it, so it is not in the numbers." },
-      { label: "Original tools", text: "SpecFix, PATCH-SIM, ODS, Prism, APPT, Invalidator and RePaCA cannot run on this Python data, so I rebuilt their main ideas instead." },
-      { label: "QuixBugs", text: "Only 9 wrong fixes, so I report the transfer result but do not claim it." },
-      { label: "Per-bug guarantee", text: "The wording test's false-alarm guarantee holds per input, not per bug. Pooling inputs across a bug makes it too lenient." },
-      { label: "One excluded bug", text: "HumanEval/129#hef gave broken outputs (NaN) on the Apple GPU in both float16 and bfloat16, so I left it out (data/skip_generation.tsv)." },
-      { label: "Old progress report", text: "The Nov 25 progress snapshot still has interim numbers. The final report is report/report.md." },
+      { label: "A better score", text: "My model did not beat the one-line rule on overall score. I would find out why." },
+      { label: "A second, more varied run", text: "20 fixes per bug instead of 10. The code is written, but I never ran it, so it is not in the results." },
+      { label: "The original tools", text: "Several earlier methods only run on Java or need paid APIs, so I rebuilt their main ideas instead of running the originals." },
+      { label: "Real unclear tasks", text: "My unclear tasks are made up on purpose. I did not get to test on messy real ones." },
+      { label: "Bigger models and bigger bugs", text: "A larger AI model, and bugs that span a whole project instead of one function." },
+      { label: "Tiny and left-out data", text: "QuixBugs had only 9 wrong fixes, so I claim nothing from it. One bug broke on my laptop's GPU, so I left it out." },
     ],
-    callout: {
-      label: "What is solid",
-      text: "Generation finished. Data, labels, splits, code and results are complete, tested and reproducible, and the conclusions are as modest as the evidence.",
-      tone: "accent",
-    },
   },
+
+  {
+    id: "learnt",
+    eyebrow: "What I learnt",
+    title: "Six things I would tell the next person",
+    layout: "text",
+    style: "grid",
+    lead: "Some of these surprised me.",
+    bullets: [
+      { label: "Simple can win", text: "A one-line rule beat my neural network on the headline score. Test the simple baseline first." },
+      { label: "Safe and useful pull apart", text: "My model was far safer but kept few good fixes. One score hides that, so look at both." },
+      { label: "Make the score fit the data", text: "With uneven classes, accuracy misleads. Macro-F1 stopped the rare answers being ignored." },
+      { label: "Running code beats reading it", text: "The model did better with evidence from running the fixes than from the code alone." },
+      { label: "A failed test is still a result", text: "The wording test did not work. Reporting why is more useful than hiding it." },
+      { label: "Labels can come for free", text: "Hidden tests and made-up unclear tasks gave me thousands of labels with nobody labelling by hand." },
+    ],
+  },
+
 
   {
     id: "achieved",
@@ -976,6 +988,22 @@ const baseSlides: Slide[] = [
       ],
     },
     footer: `Abdoullah Ndao · CS 4212 Deep Learning & Neural Networks · December 2026 · ${REPO}`,
+  },
+
+  {
+    id: "thanks",
+    eyebrow: "Thank you",
+    title: "Thank you",
+    layout: "text",
+    style: "grid",
+    lead: "This project stands on a lot of other people's work.",
+    bullets: [
+      { label: "Claude", text: "A huge thank you to Claude, who helped me build, test and explain this project." },
+      { label: "The researchers", text: "PATCH-SIM, ODS, APPT, Invalidator, Prism, RePaCA, xTestCluster, PatchFusion, SpecFix, ClarifyGPT and ReCode. I built on their ideas and rebuilt them to compare fairly." },
+      { label: "The data and models", text: "HumanEval, HumanEvalFix, MBPP+ and QuixBugs for the bugs. UniXcoder and Qwen2.5-Coder for the code models." },
+      { label: "You", text: "Thank you for listening. Questions?" },
+    ],
+    footer: "Abdoullah Ndao · CS 4212 Deep Learning & Neural Networks · December 2026 · code and data: github.com/utachicodes/acrdl",
   },
 
   {
@@ -1068,7 +1096,7 @@ function withFullTable(list: Slide[]): Slide[] {
 
 const MAIN = [
   "landing", "glossary", "glossary-dl", "problem", "ambiguity", "approach", "model",
-  "wording-story", "main-results", "wording", "achieved", "conclusion",
+  "wording-story", "main-results", "wording", "achieved", "not-done", "learnt", "conclusion", "thanks",
 ];
 const APPENDIX: string[] = [];
 
