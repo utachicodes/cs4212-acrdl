@@ -413,39 +413,34 @@ const baseSlides: Slide[] = [
 
   {
     id: "model",
-    eyebrow: "06 · Model",
-    title: "Three views of a fix, combined",
+    eyebrow: "The deep learning part",
+    title: "Three views of one fix, combined by a neural network",
     layout: "text",
-    hide: ["bullets"],
+    style: "grid",
     charts: [
       {
         kind: "arch",
-        title: "Three views of one patch, fused",
+        title: "What goes in, what reads it, what comes out",
         branches: [
-          { input: "task + buggy code + diff", op: "UniXcoder, frozen (125M)", out: "c" },
-          { input: "30 evidence numbers", op: "small neural net", out: "e" },
-          { input: "behaviour groups", op: "Transformer (order ignored)", out: "k" },
+          { input: "task + buggy code + fix", op: "UniXcoder, frozen (125M)", out: "c" },
+          { input: "30 numbers from running it", op: "small neural net", out: "e" },
+          { input: "groups of fixes", op: "Transformer (order ignored)", out: "k" },
         ],
         fusion: "gate",
-        head: "pick verdict",
+        head: "pick answer",
         verdicts: ["CORRECT", "OVERFITTING", "UNCLEAR"],
       },
     ],
-    lead: "The code model is frozen (not retrained) and cached so the laptop copes. Everything after it is trained.",
+    lead: "Only this last stage learns. A gate decides which view to trust, then picks an answer. Rare answers count more in training, because unclear tasks are rare.",
     bullets: [
-      { label: "Code", text: "UniXcoder (a 125M-parameter code model) reads the task, the buggy function and the diff and summarises them as 768 numbers (c). It stays frozen." },
-      { label: "Evidence", text: "A small two-layer network turns the 30 evidence numbers into a summary (e)." },
-      { label: "Groups", text: "Each behaviour group becomes one small input. A two-layer Transformer lets the groups look at each other. Order does not matter, so it gets no position information. The result for the fix's own group is k." },
-      { label: "Combine", text: "A gate decides how much to trust each of c, e and k, then a final layer picks one of three verdicts." },
-      { label: "Training", text: "Mistakes on rare verdicts cost more, and fixes of the same bug that deserve the same label are pulled together. Each batch keeps one bug's fixes together." },
+      { label: "Reads the code", text: "UniXcoder, a code model, turns the fix into numbers. I froze it to fit the laptop. Why: it already understands code." },
+      { label: "Reads the evidence", text: "A small network reads 30 numbers about how the fix behaved. Why: running code shows more than reading it." },
+      { label: "Compares the groups", text: "A Transformer lets the groups of fixes look at each other. Why: a wrong fix often stands out from its group." },
     ],
     notes: "Code: UniXcoder (125M) encodes spec, buggy function and diff; mean-pooled final layer c (768-d); frozen and cached, top-four-layer fine-tuning supported. Evidence: two-layer MLP over the 30-d vector gives e. Clusters: each behaviour cluster is a 6-d token; a two-layer Transformer without positional encoding (order is meaningless) contextualises them, and the output at the patch's own cluster is k. Fusion: gated fusion of c, e, k into a linear layer with three-way softmax. Training: class-weighted cross-entropy plus supervised contrastive loss over candidates of the same bug; batches keep a bug's candidates together.",
-    callout: {
-      label: "Objective",
-      text: "Loss = weighted cross-entropy + 0.1 x a contrastive term. The contrastive term pulls same-label fixes of one bug together and pushes different-label ones apart.",
-      tone: "accent",
-    },
+    footer: "The fixes come from a small AI (Qwen2.5-Coder, 1.5B). A frozen code model plus a small trained part is what one laptop can train.",
   },
+
 
   {
     id: "labelling",
@@ -656,7 +651,7 @@ const baseSlides: Slide[] = [
         ],
       },
     ],
-    footer: "Average of three runs on bugs the model never saw. Every number is on the backup slide. Next: my own idea, and how it went.",
+    footer: "Average of three runs on bugs the model never saw. Every number is in the report. Next: my own idea, and how it went.",
     notes: "Source: results/final/summary.md and results/final_judge/summary.md (3 seeds, mean ± sd). Calibrated full model uses cross-fitted thresholds; @argmax uses plain argmax. Encoder: hf-frozen. Accuracy omitted from the main table; see report section 7.",
     stats: [
       { value: "2.7% vs 50%", label: "wrong fixes let through: my model against the simple rule. Lower is safer.", tone: "accent" },
@@ -1033,10 +1028,10 @@ function withFullTable(list: Slide[]): Slide[] {
 }
 
 const MAIN = [
-  "landing", "problem", "why-now", "ambiguity", "approach",
+  "landing", "problem", "why-now", "ambiguity", "approach", "model",
   "wording-story", "main-results", "wording", "achieved", "conclusion",
 ];
-const APPENDIX = ["main-results-table"];
+const APPENDIX: string[] = [];
 
 function arrange(list: Slide[]): Slide[] {
   const byId = new Map(list.map((slide) => [slide.id, slide]));
