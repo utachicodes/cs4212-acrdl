@@ -333,7 +333,7 @@ const baseSlides: Slide[] = [
       {
         tag: "03",
         title: "Pick a verdict",
-        body: "A small neural network looks at the code and everything I measured, then picks one of three verdicts. If it says unclear, it shows the input that caused the trouble.",
+        body: "A small neural network looks at the code and everything I measured, then picks one of three answers. If it says unclear, it shows the input that caused the trouble.",
       },
       {
         tag: "04",
@@ -595,28 +595,28 @@ const baseSlides: Slide[] = [
   {
     id: "main-results",
     eyebrow: "11 · Results",
-    title: "Plot twist: the boring baseline wins",
+    title: "A simple rule beat my model, but my model was safer",
     layout: "table",
     hide: ["table"],
-    badge: "FINAL · 6,060 fixes",
-    lead: "A one-line rule (do the fixes disagree?) beat my neural network on overall score. What my model does have is caution: it almost never lets a wrong fix through.",
+    badge: "6,060 fixes tested",
+    lead: "A one-line rule (do the fixes disagree?) beat my model on overall score. But my model is careful: it almost never lets a wrong fix through.",
     table: {
-      columns: ["Method", "Overall score", "Wrong fixes let through", "Good fixes kept", "Unclear: precision", "Unclear: recall"],
+      columns: ["Method", "Overall score", "Wrong fixes let through", "Good fixes kept", "Unclear: right when said", "Unclear: found"],
       rows: [
-        ["baseline: tests_only", "0.317 ± 0.003", "1.000 ± 0.000", "1.000 ± 0.000", "0.000 ± 0.000", "0.000 ± 0.000"],
-        ["baseline: disagreement", "0.533 ± 0.065", "0.501 ± 0.118", "0.861 ± 0.024", "0.226 ± 0.142", "0.675 ± 0.323"],
-        ["baseline: semantic_entropy", "0.432 ± 0.014", "0.501 ± 0.118", "0.932 ± 0.014", "0.000 ± 0.000", "0.000 ± 0.000"],
-        ["baseline: patch_sim", "0.380 ± 0.017", "0.857 ± 0.017", "0.979 ± 0.010", "0.000 ± 0.000", "0.000 ± 0.000"],
-        ["baseline: static_gbdt", "0.337 ± 0.014", "0.966 ± 0.026", "0.994 ± 0.002", "0.000 ± 0.000", "0.000 ± 0.000"],
-        ["baseline: llm_judge", "0.197 ± 0.023", "0.182 ± 0.088", "0.314 ± 0.049", "0.000 ± 0.000", "0.000 ± 0.000"],
-        ["model: full", "0.113 ± 0.053", "0.027 ± 0.023", "0.092 ± 0.067", "0.038 ± 0.034", "0.324 ± 0.232"],
-        ["model: full @argmax", "0.419 ± 0.030", "0.605 ± 0.055", "0.937 ± 0.041", "0.000 ± 0.000", "0.000 ± 0.000"],
+        ["Just the tests", "0.317 ± 0.003", "1.000 ± 0.000", "1.000 ± 0.000", "0.000 ± 0.000", "0.000 ± 0.000"],
+        ["Do the fixes disagree?", "0.533 ± 0.065", "0.501 ± 0.118", "0.861 ± 0.024", "0.226 ± 0.142", "0.675 ± 0.323"],
+        ["Spread of the groups", "0.432 ± 0.014", "0.501 ± 0.118", "0.932 ± 0.014", "0.000 ± 0.000", "0.000 ± 0.000"],
+        ["Code similarity", "0.380 ± 0.017", "0.857 ± 0.017", "0.979 ± 0.010", "0.000 ± 0.000", "0.000 ± 0.000"],
+        ["Code features + trees", "0.337 ± 0.014", "0.966 ± 0.026", "0.994 ± 0.002", "0.000 ± 0.000", "0.000 ± 0.000"],
+        ["AI as judge", "0.197 ± 0.023", "0.182 ± 0.088", "0.314 ± 0.049", "0.000 ± 0.000", "0.000 ± 0.000"],
+        ["My model, careful", "0.113 ± 0.053", "0.027 ± 0.023", "0.092 ± 0.067", "0.038 ± 0.034", "0.324 ± 0.232"],
+        ["My model, plain", "0.419 ± 0.030", "0.605 ± 0.055", "0.937 ± 0.041", "0.000 ± 0.000", "0.000 ± 0.000"],
       ],
       highlight: [1, 6, 7],
       numeric: [1, 2, 3, 4, 5],
       hints: [
-        "Another method, or a version of my model",
-        "Average score over the three verdicts: higher is better",
+        "A method, or a version of my model",
+        "Average score over the three answers: higher is better",
         "Wrong fixes accepted as correct: lower is safer",
         "Correct fixes the method accepts: higher is better",
         "When it said \"unclear\", how often it was right: higher is better",
@@ -626,17 +626,17 @@ const baseSlides: Slide[] = [
     charts: [
       {
         kind: "bars",
-        title: "Overall score (macro-F1, higher is better)",
+        title: "Overall score (higher is better)",
         domain: [0, 0.7],
         rows: [
-          { label: "disagreement", value: 0.533, sd: 0.065, tone: "warn" },
+          { label: "fixes disagree", value: 0.533, sd: 0.065, tone: "warn" },
           { label: "semantic entropy", value: 0.432, sd: 0.014, tone: "muted" },
-          { label: "full @argmax", value: 0.419, sd: 0.03, tone: "accent" },
+          { label: "my model (plain)", value: 0.419, sd: 0.03, tone: "accent" },
           { label: "patch-sim", value: 0.38, sd: 0.017, tone: "muted" },
           { label: "static + GBDT", value: 0.337, sd: 0.014, tone: "muted" },
           { label: "tests only", value: 0.317, sd: 0.003, tone: "muted" },
-          { label: "LLM judge", value: 0.197, sd: 0.023, tone: "muted" },
-          { label: "full (calibrated)", value: 0.113, sd: 0.053, tone: "accent" },
+          { label: "AI as judge", value: 0.197, sd: 0.023, tone: "muted" },
+          { label: "my model (careful)", value: 0.113, sd: 0.053, tone: "accent" },
         ],
       },
       {
@@ -649,18 +649,18 @@ const baseSlides: Slide[] = [
           { label: "static+GBDT", x: 0.966, y: 0.994, tone: "muted", place: "bl" },
           { label: "patch-sim", x: 0.857, y: 0.979, tone: "muted", place: "t" },
           { label: "entropy", x: 0.501, y: 0.932, tone: "muted", place: "t" },
-          { label: "full @argmax", x: 0.605, y: 0.937, tone: "accent", place: "r" },
-          { label: "disagreement", x: 0.501, y: 0.861, tone: "warn", place: "b" },
-          { label: "LLM judge", x: 0.182, y: 0.314, tone: "muted", place: "r" },
-          { label: "full (calibrated)", x: 0.027, y: 0.092, tone: "accent", place: "r" },
+          { label: "my model (plain)", x: 0.605, y: 0.937, tone: "accent", place: "r" },
+          { label: "fixes disagree", x: 0.501, y: 0.861, tone: "warn", place: "b" },
+          { label: "AI as judge", x: 0.182, y: 0.314, tone: "muted", place: "r" },
+          { label: "my model (careful)", x: 0.027, y: 0.092, tone: "accent", place: "r" },
         ],
       },
     ],
-    footer: "Mean over three seeds on held-out bugs. Every number, with its spread, is in the appendix.",
+    footer: "Average of three runs on bugs the model never saw. Every number is on the next backup slide.",
     notes: "Source: results/final/summary.md and results/final_judge/summary.md (3 seeds, mean ± sd). Calibrated full model uses cross-fitted thresholds; @argmax uses plain argmax. Encoder: hf-frozen. Accuracy omitted from the main table; see report section 7.",
     callout: {
       label: "Reading",
-      text: "Overall score: the rule gets 0.533, my model 0.113. At its careful setting my model let through only 2.7% of wrong fixes, but it also kept just 9.2% of the correct ones. Very safe, very picky.",
+      text: "Overall score: the rule gets 0.533 and my model 0.113. In its careful setting my model let through only 2.7% of wrong fixes, but it kept only 9.2% of the good ones. Very safe, very picky.",
       tone: "warn",
     },
   },
@@ -675,17 +675,17 @@ const baseSlides: Slide[] = [
     table: {
       columns: ["Method", "Guard removal", "Silent edge", "Candidates disagree"],
       rows: [
-        ["baseline: tests_only", "1.000", "0.311 ± 0.008", "0.285 ± 0.009"],
-        ["baseline: disagreement", "1.000", "0.554 ± 0.104", "0.441 ± 0.062"],
-        ["baseline: semantic_entropy", "1.000", "0.385 ± 0.010", "0.390 ± 0.008"],
-        ["baseline: static_gbdt", "1.000", "0.310 ± 0.008", "0.314 ± 0.023"],
-        ["model: full", "0.000", "0.108 ± 0.071", "0.115 ± 0.041"],
-        ["model: full @argmax", "1.000", "0.388 ± 0.042", "0.346 ± 0.049"],
+        ["Just the tests", "1.000", "0.311 ± 0.008", "0.285 ± 0.009"],
+        ["Do the fixes disagree?", "1.000", "0.554 ± 0.104", "0.441 ± 0.062"],
+        ["Spread of the groups", "1.000", "0.385 ± 0.010", "0.390 ± 0.008"],
+        ["Code features + trees", "1.000", "0.310 ± 0.008", "0.314 ± 0.023"],
+        ["My model, careful", "0.000", "0.108 ± 0.071", "0.115 ± 0.041"],
+        ["My model, plain", "1.000", "0.388 ± 0.042", "0.346 ± 0.049"],
       ],
       highlight: [1, 5],
       numeric: [1, 2, 3],
       hints: [
-        "Another method, or a version of my model",
+        "A method, or a version of my model",
         "Score on guard-removal tasks, where the instructions are guaranteed unclear",
         "Score on silent-edge tasks, where they are only probably unclear",
         "Score on inputs where at least two fixes disagree",
@@ -722,7 +722,7 @@ const baseSlides: Slide[] = [
       numeric: [1, 2, 3],
       hints: [
         "Full model with one part removed; compare with the first row",
-        "Average score over the three verdicts: higher is better",
+        "Average score over the three answers: higher is better",
         "Wrong fixes accepted as correct: lower is safer",
         "Correct fixes accepted: higher is better",
       ],
@@ -797,11 +797,11 @@ const baseSlides: Slide[] = [
         domain: [-0.6, 0.2],
         rows: [
           { label: "tests only", est: -0.142, lo: -0.384, hi: -0.047, p: "0.001" },
-          { label: "disagreement", est: -0.416, lo: -0.53, hi: -0.215, p: "< 0.001" },
+          { label: "fixes disagree", est: -0.416, lo: -0.53, hi: -0.215, p: "< 0.001" },
           { label: "semantic entropy", est: -0.252, lo: -0.571, hi: -0.149, p: "< 0.001" },
           { label: "patch-sim", est: -0.181, lo: -0.45, hi: -0.074, p: "< 0.001" },
           { label: "static + GBDT", est: -0.141, lo: -0.351, hi: -0.046, p: "0.001" },
-          { label: "LLM judge", est: 0.0, lo: -0.167, hi: 0.089, p: "0.920" },
+          { label: "AI as judge", est: 0.0, lo: -0.167, hi: 0.089, p: "0.920" },
         ],
       },
     ],
@@ -820,12 +820,12 @@ const baseSlides: Slide[] = [
     title: "The wording test did not work, and that is a result too",
     layout: "text",
     hide: ["table"],
-    badge: "FINAL · NEGATIVE RESULT",
-    lead: "Did the answers move with the wording on the unclear inputs? Not in any way you could use.",
+    badge: "NEGATIVE RESULT",
+    lead: "Did the answers change with the wording on the unclear inputs? Not in any way that helps.",
     stats: [
       { value: "129", label: "bugs tested", tone: "accent" },
       { value: "4,253", label: "inputs checked (389 unclear, 3,864 clear)", tone: "accent" },
-      { value: "148", label: "inputs where fixes disagreed", tone: "warn" },
+      { value: "148", label: "inputs where the fixes disagreed", tone: "warn" },
       { value: "41", label: "of those were unclear ones", tone: "bad" },
     ],
     table: {
@@ -846,23 +846,23 @@ const baseSlides: Slide[] = [
     charts: [
       {
         kind: "bars",
-        title: "How well each signal spots the unclear inputs (0.5 is a coin flip)",
+        title: "How well each signal spots unclear inputs (0.5 is a coin flip)",
         caption: "The wording test never raised a false alarm, which is good. But it caught only 0.5% of the unclear inputs.",
         domain: [0, 1],
-        ref: { value: 0.5, label: "chance" },
+        ref: { value: 0.5, label: "coin flip" },
         rows: [
-          { label: "how spread out the groups are", value: 0.663, tone: "muted" },
+          { label: "spread of the groups", value: 0.663, tone: "muted" },
           { label: "do the fixes disagree?", value: 0.656, tone: "muted" },
-          { label: "wording test, p-value", value: 0.496, tone: "bad" },
-          { label: "wording test, information", value: 0.375, tone: "bad" },
+          { label: "wording: p-value", value: 0.496, tone: "bad" },
+          { label: "wording: information", value: 0.375, tone: "bad" },
         ],
       },
     ],
-    footer: "Three rewordings: syntax-tree reprint (144 bugs), parameter renaming (88), sentence reordering (37). Source: results/wording_full/summary.json.",
+    footer: "Three rewordings: code reprint (144 bugs), renaming (88), sentence reordering (37).",
     notes: "Rewordings were applied to the 150 reviewed ambiguous variants and 50 HumanEvalFix controls with identical generator settings. Permutation test at alpha = 0.05: false-alarm rate on determined inputs 0.000; power on silent inputs 0.005 (0.049 on silent inputs with disagreement). Per rewording w1 / w2 / w3: false alarm 0.000 / 0.000 / 0.000; power on silent-with-disagreement 0.053 / 0.000 / 0.000.",
     callout: {
-      label: "RQ5 verdict",
-      text: "Negative. The wording signal is no better than a coin flip at spotting unclear inputs, and fixes almost never disagree where the instructions are unclear anyway. My guess: type hints and coding habits quietly fill in the gaps, and rewording cannot remove them.",
+      label: "The verdict",
+      text: "No. The wording test is no better than a coin flip at spotting unclear inputs. Fixes also almost never disagree where the instructions are unclear. My guess: type hints and normal coding habits fill in the gaps, and rewording cannot remove them.",
       tone: "danger",
     },
   },
@@ -873,14 +873,14 @@ const baseSlides: Slide[] = [
     title: "What this does not prove",
     layout: "text",
     style: "grid",
-    lead: "This is a laptop-scale study of single-function Python bugs. It says nothing about repository-level repair, so please do not quote it as if it did.",
+    lead: "This is a small study of bugs in single Python functions, run on a laptop. It says nothing about big projects.",
     bullets: [
-      { label: "Small generator", text: "The fixes come from a 1.5B model. Bigger models go wrong in different ways and may disagree less." },
-      { label: "Made-up ambiguity", text: "Tasks I made unclear on purpose are a stand-in for real ones. Silent-edge labels are noisier than guard-removal labels." },
-      { label: "Judgement calls", text: "I threw out 12 variants after reading them. A few borderline negative-number cases remain (prime_num, is_perfect_square)." },
-      { label: "Only seen ambiguity", text: "A task counts as unclear only if the sampled fixes happened to disagree, so some unclear tasks are labelled correct." },
-      { label: "Scope", text: "HumanEval is probably in the generator's training data, so I report the mutated MBPP+ bugs separately. Whole-repository repair is out of scope." },
-      { label: "Safety and results", text: "The sandbox limits time and memory but not files or network. And the wording test was negative." },
+      { label: "Small generator", text: "The fixes come from a small AI model. Bigger models go wrong in other ways and may disagree less." },
+      { label: "Made-up ambiguity", text: "I made the unclear tasks on purpose. Real unclear tasks are messier." },
+      { label: "Judgement calls", text: "I threw out 12 tasks after reading them. A few borderline cases about negative numbers are still in." },
+      { label: "Only seen ambiguity", text: "A task only counts as unclear if the fixes happened to disagree. So some unclear tasks are labelled correct." },
+      { label: "Scope", text: "The AI model has probably seen some of these problems before. Whole projects are out of scope." },
+      { label: "Safety and results", text: "The safety box limits time and memory, but not files or internet. And the wording test did not work." },
     ],
   },
 
@@ -915,11 +915,11 @@ const baseSlides: Slide[] = [
     lead: "A reviewer that can say yes, no, or \"the instructions are unclear\".",
     closing: {
       points: [
-        "Asking for three answers instead of two works. The labels came for free from hidden tests and deliberately unclear tasks.",
-        "A simple rule beat my neural network on overall score (0.533 against 0.113). But my network was much safer: it let through 2.7% of wrong fixes against 50%. The catch is that it kept only 9.2% of the correct ones.",
+        "Asking for three answers instead of two works. The labels came for free from hidden tests and made-up unclear tasks.",
+        "A simple rule beat my model on overall score (0.533 against 0.113). But my model was much safer: it let through 2.7% of wrong fixes, against 50% for the rule. The catch is that it kept only 9.2% of the good fixes.",
         "Running the fixes taught the model more than just reading the code.",
-        "The wording test did not show where a task is unclear. My guess is that type hints and normal coding habits already fill in most of the gaps.",
-        "What I would do next: a bigger fix generator, real instead of made-up unclear tasks, and projects bigger than one function. The full list is in the appendix.",
+        "The wording test did not show where a task is unclear. My guess is that type hints and normal coding habits fill in most of the gaps.",
+        "What I would do next: a bigger fix generator, real instead of made-up unclear tasks, and projects bigger than one function. The full list is on the last backup slide.",
       ],
       repo: REPO,
       commands: [
@@ -936,16 +936,16 @@ const baseSlides: Slide[] = [
     title: "AI writes a lot of our code now. So who checks it?",
     layout: "text",
     roomy: true,
-    lead: "Most developers use AI tools every day, and fixing bugs is one of the first jobs we hand over. It is fast and it is cheap. Most of the time the fix gets accepted the moment the tests turn green.",
+    lead: "Most developers use AI tools every day. Fixing bugs is one of the first jobs they hand over. It is fast and cheap, and the fix usually gets accepted as soon as the tests turn green.",
     stats: [
-      { value: "83%", label: "of developers use AI tools (Stack Overflow 2026)", tone: "accent" },
-      { value: "6.6%", label: "trust AI with important decisions (same survey)", tone: "warn" },
-      { value: "44%", label: "of AI coding tasks produced known vulnerabilities (Veracode 2026)", tone: "bad" },
-      { value: "25%", label: "of test-passing agent patches are still wrong (Nov 2026 study)", tone: "bad" },
+      { value: "83%", label: "of developers use AI tools", tone: "accent" },
+      { value: "6.6%", label: "trust AI with important decisions", tone: "warn" },
+      { value: "44%", label: "of AI coding tasks produced known security holes", tone: "bad" },
+      { value: "25%", label: "of fixes that pass the tests are still wrong", tone: "bad" },
     ],
     callout: {
       label: "The catch",
-      text: "The tools got fast. The checking did not. A green check feels like proof, so nobody reads every fix. People use AI a lot and trust it very little, and that gap is what my project is about.",
+      text: "The tools got fast. The checking did not. A green check feels like proof, so nobody reads every fix. People use AI a lot and trust it very little. That gap is what my project is about.",
       tone: "accent",
     },
     footer: "Sources: Stack Overflow Developer Survey 2026, Veracode 2026, a November 2026 study of coding agents on SWE-Gym. Details in the report.",
@@ -965,8 +965,8 @@ const baseSlides: Slide[] = [
       { label: "Anything they skipped", text: "People writing instructions stop where they stop worrying. Whatever they did not think about is where fixes can disagree." },
     ],
     callout: {
-      label: "How I got ground truth",
-      text: "I started with good solutions and removed one rule about an odd case, along with the sentences and tests that mentioned it. Now I know exactly where the instructions go quiet. I made 162 of these, checked each by hand, and kept 150.",
+      label: "How I knew the right answer",
+      text: "I took good solutions and removed one rule about an odd case, plus the sentences and tests that mentioned it. Now I know exactly where the instructions go quiet. I made 162 of these, checked each one by hand, and kept 150.",
       tone: "accent",
     },
   },
@@ -976,19 +976,19 @@ const baseSlides: Slide[] = [
     eyebrow: "The wording test",
     title: "My own idea: ask the same question in different words",
     layout: "text",
-    lead: "If the instructions are clear, saying them differently should not change the right answer. If they are unclear, a model might fill the gap differently depending on how it was asked. So I reworded every bug report and watched where the answers moved.",
+    lead: "If the instructions are clear, saying them differently should not change the right answer. If they are unclear, the answer might change. So I reworded every bug report and watched where the answers moved.",
     bullets: [
-      { label: "Reprint the code", text: "Print the function back out so the formatting changes and the meaning does not." },
-      { label: "Rename parameters", text: "Call the list xs instead of numbers. Same task, different label." },
+      { label: "Reprint the code", text: "Print the code again so the layout changes but the meaning does not." },
+      { label: "Rename parameters", text: "Call the list xs instead of numbers. Same task, different name." },
       { label: "Reorder sentences", text: "Shuffle the description. Same facts, different order." },
       { label: "The bet", text: "If the answers wobble when I reword things, that is probably where the instructions are unclear." },
     ],
     callout: {
       label: "Where it came from",
-      text: "Fixes disagreeing cannot tell me whether a fix is wrong or the instructions are unclear, and I kept hitting that wall. Earlier researchers reword tasks to test whether models are robust. I borrowed their rewordings and asked the opposite question.",
+      text: "I kept hitting a wall: when fixes disagree, I cannot tell if a fix is wrong or the instructions are unclear. Other researchers reword tasks to test if models are robust. I borrowed that and asked the opposite question.",
       tone: "accent",
     },
-    footer: "Used on the 150 reviewed ambiguous variants and 50 HumanEvalFix controls: reprint on 144 bugs, renaming on 88, reordering on 37.",
+    footer: "Tested on 150 unclear tasks and 50 normal ones. Code reprint on 144 bugs, renaming on 88, reordering on 37.",
   },
 
   {
@@ -1011,7 +1011,7 @@ function withFullTable(list: Slide[]): Slide[] {
     title: "Main comparison, every number",
     layout: "table",
     badge: source.badge,
-    lead: "Average and spread over three runs. \"full\" uses carefully set cut-offs. \"@argmax\" just takes the highest score. Code model: frozen UniXcoder.",
+    lead: "Average of three runs, with the spread after the plus-minus sign. \"Careful\" uses cut-offs I chose with care. \"Plain\" just takes the highest score.",
     table: source.table,
     footer: "Source: results/final/summary.md and results/final_judge/summary.md.",
   };
@@ -1022,21 +1022,16 @@ const MAIN = [
   "landing", "why-now", "ambiguity", "approach",
   "wording-story", "main-results", "wording", "conclusion",
 ];
-const APPENDIX = [
-  "appendix", "problem", "research-questions", "related-work", "contributions", "architecture", "evidence", "model",
-  "labelling", "datasets", "setup", "thresholds", "reading-key", "main-results-table", "per-subset",
-  "ablations", "bootstrap", "limitations", "not-done",
-];
+const APPENDIX = ["problem", "main-results-table", "limitations"];
 
 function arrange(list: Slide[]): Slide[] {
   const byId = new Map(list.map((slide) => [slide.id, slide]));
   const ids = [...MAIN, ...APPENDIX];
-  const missing = list.filter((slide) => !ids.includes(slide.id)).map((slide) => slide.id);
-  if (missing.length) throw new Error(`slides missing from order: ${missing.join(", ")}`);
+  // Slides not listed in MAIN or APPENDIX are left out of the 11-slide deck.
   return ids.map((id) => {
     const slide = byId.get(id);
     if (!slide) throw new Error(`unknown slide id ${id}`);
-    if (APPENDIX.includes(id) && id !== "appendix" && !slide.eyebrow.startsWith("Appendix")) {
+    if (APPENDIX.includes(id) && !slide.eyebrow.startsWith("Appendix")) {
       const label = slide.eyebrow.replace(/^[0-9]+ \u00b7 /, "");
       return { ...slide, eyebrow: `Appendix \u00b7 ${label}` };
     }
