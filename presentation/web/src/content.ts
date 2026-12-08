@@ -280,7 +280,7 @@ const baseSlides: Slide[] = [
         caption: "The right verdict is \"unclear task\", and [] is the case that shows it.",
       },
     ],
-    footer: "A green check hides both traps. 83% of developers use AI tools, only 6.6% trust them with important decisions, and about a quarter of fixes that pass the tests are still wrong.",
+    footer: "A green check hides both traps. Next: why this matters.",
     notes: "A November 2026 study of coding agents on SWE-Gym found that about a quarter of test-passing patches are wrong (report section 2). Prior patch-correctness work addresses only the first failure mode: overfitting. Nobody separates it from a silent specification.",
   },
 
@@ -302,37 +302,16 @@ const baseSlides: Slide[] = [
 
   {
     id: "research-questions",
-    eyebrow: "02 · Research questions",
-    title: "The five questions I started with",
+    eyebrow: "Research questions",
+    title: "The three questions I asked",
     layout: "cards",
-    lead: "For every fix that passes the tests: say yes, say no, or say the instructions are unclear, without peeking at a developer's own fix.",
+    lead: "The first question is the main one. The other two are extra ways to improve the review.",
     cards: [
-      {
-        tag: "RQ1",
-        title: "Fewer wrong fixes let through",
-        body: "If the reviewer reads the code and also looks at what the fixes actually do, does it let through fewer wrong fixes than trusting the tests, without throwing away many good ones?",
-      },
-      {
-        tag: "RQ2",
-        title: "Wrong fix or unclear task?",
-        body: "When fixes disagree, can the reviewer tell \"some fixes are wrong\" apart from \"the instructions are unclear\" better than the rule \"any disagreement means unclear\"?",
-      },
-      {
-        tag: "RQ3",
-        title: "What helps most",
-        body: "Reading the code, running it, grouping fixes by behaviour, or the special training trick: which one is really doing the work?",
-      },
-      {
-        tag: "RQ4",
-        title: "Does it carry over?",
-        body: "Does it still work on bugs the generator cannot have memorised (freshly mutated MBPP+) and on a different set of bugs (QuixBugs)?",
-      },
-      {
-        tag: "RQ5",
-        title: "The wording test",
-        body: "If I reword the bug report without changing its meaning, do the answers wobble exactly where the instructions are unclear?",
-      },
+      { tag: "Q1", title: "Right, cheating, or unclear?", body: "Can I tell correct fixes, cheating fixes and unclear tasks apart, even when every fix passes the original tests?" },
+      { tag: "Q2", title: "Run it or read it?", body: "Does actually running the code tell me more than just reading it?" },
+      { tag: "Q3", title: "Does the wording help?", body: "Can rewording a task help me find missing or unclear instructions?" },
     ],
+    footer: "Next: the data I used, and how I made the unclear tasks.",
   },
 
   {
@@ -377,10 +356,10 @@ const baseSlides: Slide[] = [
       {
         tag: "04",
         title: "No hand labelling",
-        body: "Hidden tests catch fixes that only fooled the visible ones. The deliberately unclear tasks tell me where the instructions went quiet. Nobody labels anything by hand.",
+        body: "Hidden tests catch fixes that only fooled the visible ones, and the model never sees them. The made-up unclear tasks tell me where the instructions went quiet. Nobody labels anything by hand.",
       },
     ],
-    footer: "That is the whole system. Next: the idea I came up with myself.",
+    footer: "In total: 6,060 labelled fixes (5,433 correct, 477 overfitting, 150 unclear). Next: the deep learning part.",
   },
 
   {
@@ -472,7 +451,7 @@ const baseSlides: Slide[] = [
     ],
     lead: "Only this last stage learns. A gate decides which view to trust, then picks an answer. Rare answers count more in training, because unclear tasks are rare.",
     bullets: [
-      { label: "Reads the code", text: "UniXcoder, a code model, turns the fix into numbers. I froze it to fit the laptop. Why: it already understands code." },
+      { label: "Reads the code", text: "UniXcoder, a code model, turns the task, code and fix into 768 numbers. Frozen, because it already understands code." },
       { label: "Reads the evidence", text: "A small network reads 30 numbers about how the fix behaved. Why: running code shows more than reading it." },
       { label: "Compares the groups", text: "A Transformer lets the groups of fixes look at each other. Why: a wrong fix often stands out from its group." },
     ],
@@ -633,7 +612,7 @@ const baseSlides: Slide[] = [
     layout: "table",
     hide: ["table"],
     badge: "6,060 fixes tested",
-    lead: "A one-line rule (do the fixes disagree?) beat my model on overall score. Rude, but fair. My model has one thing the rule does not: it almost never lets a wrong fix through.",
+    lead: "A one-line rule (do the fixes disagree?) beat my model on overall score, which averages the three answers equally so rare ones count. Rude, but fair. My model has one thing the rule does not: it almost never lets a wrong fix through.",
     table: {
       columns: ["Method", "Overall score", "Wrong fixes let through", "Good fixes kept", "Unclear: right when said", "Unclear: found"],
       rows: [
@@ -660,7 +639,7 @@ const baseSlides: Slide[] = [
     charts: [
       {
         kind: "bars",
-        title: "Overall score (higher is better)",
+        title: "Overall score (macro-F1, higher is better)",
         domain: [0, 0.7],
         rows: [
           { label: "fixes disagree", value: 0.533, sd: 0.065, tone: "warn" },
@@ -693,7 +672,7 @@ const baseSlides: Slide[] = [
     footer: "Average of three runs on bugs the model never saw. Every number is in the report. Next: my own idea, and how it went.",
     notes: "Source: results/final/summary.md and results/final_judge/summary.md (3 seeds, mean ± sd). Calibrated full model uses cross-fitted thresholds; @argmax uses plain argmax. Encoder: hf-frozen. Accuracy omitted from the main table; see report section 7.",
     stats: [
-      { value: "2.7% vs 50%", label: "wrong fixes let through: my model against the simple rule. Lower is safer.", tone: "accent" },
+      { value: "2.7% vs 50%", label: "wrong fixes let through (false accept rate): my model against the simple rule. Lower is safer.", tone: "accent" },
       { value: "9.2% vs 86%", label: "good fixes kept: my model against the simple rule. The price of being careful.", tone: "warn" },
     ],
   },
@@ -879,7 +858,7 @@ const baseSlides: Slide[] = [
     charts: [
       {
         kind: "bars",
-        title: "How well each signal spots unclear inputs (0.5 is a coin flip)",
+        title: "How well each signal spots unclear inputs (AUROC, 0.5 is a coin flip)",
         caption: "The wording test never raised a false alarm, which is good. But it caught only 0.5% of the unclear inputs.",
         domain: [0, 1],
         ref: { value: 0.5, label: "coin flip" },
@@ -959,7 +938,7 @@ const baseSlides: Slide[] = [
     layout: "cards",
     lead: "I ran out of time before I could finish everything I planned. Here is the honest scorecard: what works, what did not, and what I did not get to.",
     cards: [
-      { tag: "DONE", title: "The whole pipeline", body: "A reviewer with three answers, 6,060 labelled fixes, 150 checked unclear tasks and a wording test. All of it runs on one laptop." },
+      { tag: "DONE", title: "The whole pipeline", body: "A reviewer with three answers and 6,060 labelled fixes (5,433 correct, 477 overfitting, 150 unclear), all checked or made automatically, plus a wording test. All of it runs on one laptop." },
       { tag: "WIN", title: "A real safety win", body: "My model let through 2.7% of wrong fixes. The simple rule let through 50%. Running the fixes taught it more than just reading the code." },
       { tag: "MISS", title: "Two honest misses", body: "My model lost to a one-line rule on overall score, and the wording test was no better than a coin flip." },
       { tag: "CUT", title: "What the deadline cut", body: "A bigger AI model. A second run with 20 fixes per bug (the code is written, I never ran it). Real unclear tasks. Bugs bigger than one function." },
@@ -1029,12 +1008,12 @@ const baseSlides: Slide[] = [
 
   {
     id: "ambiguity",
-    eyebrow: "Where ambiguity shows up",
-    title: "Sometimes the task itself does not say what is right",
+    eyebrow: "Dataset and ambiguity",
+    title: "The data, and how I made unclear tasks",
     layout: "text",
     roomy: true,
     style: "grid",
-    lead: "Say you ask someone to find the average of a list, and you never say what to do when the list is empty. Two people can answer differently and both be reasonable. That is ambiguity.",
+    lead: "The bugs come from HumanEvalFix and MBPP+, two standard Python benchmarks, and Qwen2.5-Coder (1.5B) wrote the fixes. But I also needed tasks where the instructions are unclear, so I made some. Unclear tasks hide at the edges:",
     bullets: [
       { label: "Empty input", text: "average([]) crashed in the buggy code. Should the fix give back 0, nothing, or an error? The instructions do not say, and all three stop the crash." },
       { label: "Negative numbers", text: "Is -4 a perfect square? Is -7 prime? The instructions usually never say, so different fixes give different answers." },
@@ -1095,7 +1074,7 @@ function withFullTable(list: Slide[]): Slide[] {
 }
 
 const MAIN = [
-  "landing", "glossary", "glossary-dl", "problem", "ambiguity", "approach", "model",
+  "landing", "problem", "why-now", "research-questions", "ambiguity", "approach", "model",
   "wording-story", "main-results", "wording", "achieved", "not-done", "learnt", "conclusion", "thanks",
 ];
 const APPENDIX: string[] = [];
