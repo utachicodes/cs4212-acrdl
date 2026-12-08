@@ -205,10 +205,10 @@ const baseSlides: Slide[] = [
   },
   {
     id: "problem",
-    eyebrow: "01 · The problem",
-    title: "A green test suite can lie to your face, in two different ways",
+    eyebrow: "01 · The trap",
+    title: "Would you merge this? Both fixes turn the test green.",
     layout: "split",
-    lead: "Both patches below turn the red test green. Neither deserves a gold star, but for very different reasons.",
+    lead: "One red test, two fixes, two green checks. Take five seconds. Would you merge either one? Spoiler: you should not.",
     columns: [
       {
         heading: "Overfitting",
@@ -241,7 +241,7 @@ const baseSlides: Slide[] = [
         caption: "The right verdict is \"unclear task\", and [] is the case that shows it.",
       },
     ],
-    footer: "About a quarter of test-passing agent patches are wrong (Nov 2026, SWE-Gym). Prior work addresses only the first failure mode.",
+    footer: "Two different traps, and a green check hides both. Next: how often does this really happen?",
     notes: "A November 2026 study of coding agents on SWE-Gym found that about a quarter of test-passing patches are wrong (report section 2). Prior patch-correctness work addresses only the first failure mode: overfitting. Nobody separates it from a silent specification.",
   },
 
@@ -318,7 +318,7 @@ const baseSlides: Slide[] = [
     eyebrow: "03 · Approach",
     title: "How the reviewer works, in four steps",
     layout: "cards",
-    lead: "Instead of trusting the green check, I look at what the fixes actually do, then answer one of three ways: yes (correct), no (it cheats the tests), or \"the instructions are unclear\", with the case that shows it.",
+    lead: "Think of a suspicious code reviewer who trusts nobody, not even a green check. It looks at what the fixes actually do, then answers one of three ways: yes (correct), no (it cheats the tests), or \"the instructions are unclear\", with the case that shows it.",
     cards: [
       {
         tag: "01",
@@ -341,7 +341,7 @@ const baseSlides: Slide[] = [
         body: "Hidden tests catch fixes that only fooled the visible ones. The deliberately unclear tasks tell me where the instructions went quiet. Nobody labels anything by hand.",
       },
     ],
-    footer: "The part I care about is telling a wrong fix apart from unclear instructions. Earlier work treats both as plain disagreement.",
+    footer: "That is the whole system. Next: the idea I came up with myself.",
   },
 
   {
@@ -599,7 +599,7 @@ const baseSlides: Slide[] = [
     layout: "table",
     hide: ["table"],
     badge: "6,060 fixes tested",
-    lead: "A one-line rule (do the fixes disagree?) beat my model on overall score. But my model is careful: it almost never lets a wrong fix through.",
+    lead: "A one-line rule (do the fixes disagree?) beat my model on overall score. Rude, but fair. My model has one thing the rule does not: it almost never lets a wrong fix through.",
     table: {
       columns: ["Method", "Overall score", "Wrong fixes let through", "Good fixes kept", "Unclear: right when said", "Unclear: found"],
       rows: [
@@ -656,13 +656,12 @@ const baseSlides: Slide[] = [
         ],
       },
     ],
-    footer: "Average of three runs on bugs the model never saw. Every number is on the next backup slide.",
+    footer: "Average of three runs on bugs the model never saw. Every number is on the backup slide. Next: my own idea, and how it went.",
     notes: "Source: results/final/summary.md and results/final_judge/summary.md (3 seeds, mean ± sd). Calibrated full model uses cross-fitted thresholds; @argmax uses plain argmax. Encoder: hf-frozen. Accuracy omitted from the main table; see report section 7.",
-    callout: {
-      label: "Reading",
-      text: "Overall score: the rule gets 0.533 and my model 0.113. In its careful setting my model let through only 2.7% of wrong fixes, but it kept only 9.2% of the good ones. Very safe, very picky.",
-      tone: "warn",
-    },
+    stats: [
+      { value: "2.7% vs 50%", label: "wrong fixes let through: my model against the simple rule. Lower is safer.", tone: "accent" },
+      { value: "9.2% vs 86%", label: "good fixes kept: my model against the simple rule. The price of being careful.", tone: "warn" },
+    ],
   },
 
   {
@@ -908,18 +907,33 @@ const baseSlides: Slide[] = [
   },
 
   {
+    id: "achieved",
+    eyebrow: "What I got done",
+    title: "What I achieved, and what the deadline cut",
+    layout: "cards",
+    lead: "I ran out of time before I could finish everything I planned. Here is the honest scorecard: what works, what did not, and what I did not get to.",
+    cards: [
+      { tag: "DONE", title: "The whole pipeline", body: "A reviewer with three answers, 6,060 labelled fixes, 150 checked unclear tasks and a wording test. All of it runs on one laptop." },
+      { tag: "WIN", title: "A real safety win", body: "My model let through 2.7% of wrong fixes. The simple rule let through 50%. Running the fixes taught it more than just reading the code." },
+      { tag: "MISS", title: "Two honest misses", body: "My model lost to a one-line rule on overall score, and the wording test was no better than a coin flip." },
+      { tag: "CUT", title: "What the deadline cut", body: "A bigger AI model. A second run with 20 fixes per bug (the code is written, I never ran it). Real unclear tasks. Bugs bigger than one function." },
+    ],
+    footer: "Everything here is reported as it came out, with its limits.",
+  },
+
+  {
     id: "conclusion",
     eyebrow: "18 · Conclusion",
     title: "The short version",
     layout: "closing",
-    lead: "A reviewer that can say yes, no, or \"the instructions are unclear\".",
+    lead: "A green check tells you the tests passed. It does not tell you the fix is right.",
     closing: {
       points: [
         "Asking for three answers instead of two works. The labels came for free from hidden tests and made-up unclear tasks.",
         "A simple rule beat my model on overall score (0.533 against 0.113). But my model was much safer: it let through 2.7% of wrong fixes, against 50% for the rule. The catch is that it kept only 9.2% of the good fixes.",
         "Running the fixes taught the model more than just reading the code.",
         "The wording test did not show where a task is unclear. My guess is that type hints and normal coding habits fill in most of the gaps.",
-        "What I would do next: a bigger fix generator, real instead of made-up unclear tasks, and projects bigger than one function. The full list is on the last backup slide.",
+        "What I would do next: a bigger AI model, real instead of made-up unclear tasks, and projects bigger than one function.",
       ],
       repo: REPO,
       commands: [
@@ -1019,10 +1033,10 @@ function withFullTable(list: Slide[]): Slide[] {
 }
 
 const MAIN = [
-  "landing", "why-now", "ambiguity", "approach",
-  "wording-story", "main-results", "wording", "conclusion",
+  "landing", "problem", "why-now", "ambiguity", "approach",
+  "wording-story", "main-results", "wording", "achieved", "conclusion",
 ];
-const APPENDIX = ["problem", "main-results-table", "limitations"];
+const APPENDIX = ["main-results-table"];
 
 function arrange(list: Slide[]): Slide[] {
   const byId = new Map(list.map((slide) => [slide.id, slide]));
